@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My 3D Animation Studio</title>
+<style>
+body{margin:0;background:#101522;color:white;font-family:Arial;text-align:center}
+h2{padding:15px}
+canvas{width:100%;height:65vh;display:block}
+button{padding:12px 20px;margin:6px;border:0;border-radius:8px;background:#16a085;color:white;font-size:16px}
+</style>
+</head>
+<body>
+<h2>🎬 MY 3D ANIMATION STUDIO</h2>
+<div id="scene"></div>
+<button onclick="spin()">Rotate Character</button>
+<button onclick="jump()">Jump</button>
+<button onclick="stop()">Reset</button>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x182438);
+
+const camera=new THREE.PerspectiveCamera(60,window.innerWidth/(window.innerHeight*.65),.1,100);
+camera.position.set(4,3,7);
+camera.lookAt(0,1,0);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth,window.innerHeight*.65);
+document.getElementById('scene').appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x444466,2));
+
+const light=new THREE.DirectionalLight(0xffffff,3);
+light.position.set(4,8,5);
+scene.add(light);
+
+const character=new THREE.Group();
+
+function part(geometry,color,x,y,z){
+const mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color}));
+mesh.position.set(x,y,z);
+character.add(mesh);
+return mesh;
+}
+
+part(new THREE.CylinderGeometry(.45,.5,.9,32),0x8e44ad,0,1.1,0);
+part(new THREE.SphereGeometry(.42,32,32),0xffc18a,0,1.85,0);
+part(new THREE.CylinderGeometry(.5,.5,.12,32),0x171717,0,2.3,0);
+part(new THREE.CylinderGeometry(.28,.28,.18,32),0x171717,0,2.4,0);
+part(new THREE.BoxGeometry(.1,.1,.08),0x111111,-.15,1.95,.38);
+part(new THREE.BoxGeometry(.1,.1,.08),0x111111,.15,1.95,.38);
+part(new THREE.BoxGeometry(.07,.5,.07),0xffc18a,-.5,1.2,0);
+part(new THREE.BoxGeometry(.07,.5,.07),0xffc18a,.5,1.2,0);
+part(new THREE.BoxGeometry(.16,.55,.16),0x222222,-.2,.4,0);
+part(new THREE.BoxGeometry(.16,.55,.16),0x222222,.2,.4,0);
+
+scene.add(character);
+
+let rotating=false,jumping=false,t=0;
+function spin(){rotating=!rotating}
+function jump(){jumping=true}
+function stop(){rotating=false;jumping=false;character.rotation.y=0;character.position.y=0}
+
+function animate(){
+requestAnimationFrame(animate);
+if(rotating)character.rotation.y+=.02;
+if(jumping){
+t+=.08;
+character.position.y=Math.abs(Math.sin(t))*1.2;
+if(t>Math.PI){jumping=false;t=0;character.position.y=0}
+}
+renderer.render(scene,camera);
+}
+animate();
+
+window.addEventListener('resize',()=>{
+camera.aspect=window.innerWidth/(window.innerHeight*.65);
+camera.updateProjectionMatrix();
+renderer.setSize(window.innerWidth,window.innerHeight*.65);
+});
+</script>
+</body>
+</html>
